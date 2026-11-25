@@ -19,7 +19,7 @@ vcf <- VariantAnnotation::readVcfAsVRanges(vcf)
 
 # Formate variants
 d <- tibble::as_tibble(as.data.frame(vcf))
-d <- dplyr::select(d, chr = seqnames, snp = start, a1 = alt, a2 = ref)
+d <- dplyr::select(d, chr = seqnames, snp = start, a1 = ref, a2 = alt)
 d <- unique(d)
 d <- dplyr::mutate(d, snpid = paste(chr, snp, a1, a2, sep = ':'))
 d <- dplyr::select(d, chr, snp, a1, a2, snpid)
@@ -28,14 +28,17 @@ d <- dplyr::filter(d, stringr::str_length(d$a1) == 1 & stringr::str_length(d$a2)
 
 # Load snps
 # expects: snpid a1 a2   chr      snp
+snp_tbl_file <- tempfile(pattern = 'snp_tbl_', tmpdir = '.', fileext = '.txt')
+on.exit(if (file.exists(snp_tbl_file)) unlink(snp_tbl_file), add = TRUE)
+
 readr::write_delim(
   d, 
-  'snp_tbl.txt',
+  snp_tbl_file,
   delim = '\t'
 )
 
 snp_info <- atSNP::LoadSNPData(
-  'snp_tbl.txt',
+  snp_tbl_file,
   snp.lib = "SNPlocs.Hsapiens.dbSNP144.GRCh38",
   genome.lib = "BSgenome.Hsapiens.UCSC.hg38"
 )

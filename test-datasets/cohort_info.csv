@@ -1,2 +1,2 @@
 cohort,file,index
-cohort1,input/pheno.variants.vcf.gz,input/pheno.variants.vcf.gz.tbi
+cohort1,test-datasets/pheno.variants.vcf.gz,test-datasets/pheno.variants.vcf.gz.tbi

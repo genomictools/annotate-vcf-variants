@@ -12,5 +12,6 @@ module load Nextflow
 # Run nextflow
 nextflow run main.nf \
     --output_dir test-datasets/results/ \
-    -profile local,test \
+    -params-file test-params.json \
+    -profile cluster,test \
     -resume

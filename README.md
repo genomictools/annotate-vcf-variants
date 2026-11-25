@@ -85,7 +85,7 @@ The workflow supports multiple annotation tools via the `tools` parameter, which
   
 ### Output
 
-The pipeline consists of three subworkflows that are exucted in order
+The pipeline consists of three subworkflows that are executed in order
 
 1. `split_vcf`: extracts variants from the VCF, splits into chunks and convert back to VCF  
 2. `run_<tool>`: runs the annotation tool
@@ -108,12 +108,12 @@ echo "cohort1,pheno.variants.vcf.gz,pheno.variants.vcf.gz.tbi" >> cohort_info.cs
 
 2. Create `params.json`
 ```json
-params {
+{
   "cohort_info" : "cohort_info.csv",
-  "tool"        : "alphagenome",
+  "tools"       : "alphagenome",
   "version"     : "0.1",
   "species"     : "human",
-  "distance"    : "1MB"
+  "seq_length"  : "1MB"
 }
 ```
 

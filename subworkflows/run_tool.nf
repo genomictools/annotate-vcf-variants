@@ -7,7 +7,6 @@ include { DEEPMVP }     from '../modules/deepmvp/deepmvp.nf'
 include { ATSNP }       from '../modules/atsnp/atsnp.nf'
 include { ALPHAGENOME } from '../modules/alphagenome/alphagenome.nf'
 include { SPLICEAI }    from '../modules/spliceai/spliceai.nf'
-include { PANGOLIN }    from '../modules/pangolin/pangolin.nf'
 include { VEP }         from '../modules/vep/vep.nf'
 
 include { CSQ }         from '../modules/bcftools/csq.nf'
@@ -24,7 +23,6 @@ workflow run_tool {
     main:
     variants | combine( tools ) | filter { it.last() == 'vep' }         | VEP
     variants | combine( tools ) | filter { it.last() == 'spliceai' }    | SPLICEAI
-    variants | combine( tools ) | filter { it.last() == 'pangolin' }    | PANGOLIN
     variants | combine( tools ) | filter { it.last() == 'atsnp' }       | ATSNP
     variants | combine( tools ) | filter { it.last() == 'alphagenome' } | ALPHAGENOME
 
@@ -40,7 +38,6 @@ workflow run_tool {
         | concat(ATSNP.out)
         | FORMAT
         | RESHAPE
-        // | concat(PANGOLIN.out)
         | concat(SPLICEAI.out)
         | concat(VEP.out)
         | groupTuple(by: [0,1,2])

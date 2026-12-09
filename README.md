@@ -33,9 +33,8 @@ The workflow supports multiple annotation tools via the `tools` parameter, which
   - `deepmvp`
 
 #### Common Parameters
-- `chunk`: Default 10 - Number of variants per chunk for parallel processing
-- `limit`: Default 30 - Maximum number of variants to process
-- `normalize`: Default true - Normalize VCF before annotation
+- `chunk`: Default 300 - Number of variants per chunk for parallel processing
+- `top_n`: Default 1 - Number of rows kept per allele for tools that return many rows (atSNP: largest |log_lik_ratio|, AlphaGenome: largest |quantile_score|); 0 keeps all rows
 - `remove_ambiguous`: Default true - Remove ambiguous variants
 - `version`: Tool-specific version string
 
@@ -87,11 +86,16 @@ The workflow supports multiple annotation tools via the `tools` parameter, which
 
 The pipeline consists of three subworkflows that are executed in order
 
-1. `split_vcf`: extracts variants from the VCF, splits into chunks and convert back to VCF  
-2. `run_<tool>`: runs the annotation tool
-3. `annotate_vcf`: annotate the original VCF file with the tool output
+1. `split_vcf`: extracts variants from the VCF, splits multiallelic sites into one row per ALT allele,
+   splits the rows into chunks and converts them back to VCF
+2. `run_tool`: runs the annotation tools on the normalized chunks. Every tool output is converted
+   to the same per-allele table (`CHROM POS REF ALT VALUE`, first line = `##INFO` header) and
+   the chunks of each tool are concatenated
+3. `annotate_vcf`: merges the per-allele values of each tool back to the original multiallelic
+   sites (one value per ALT, `Number=A`; several values of the same allele are joined with `~`)
+   and copies them to the original VCF file. The INFO tag is named after the tool
 
-The final output is a found in `annotated/<cohort>.<species/assembly>.<tool>.<version>.vcf.gz`
+The final output is a found in `annotated/<cohort>.<species/assembly>.<version>.vcf.gz`
 and is a copy of the input VCF with annotations.
 
 ## Example
@@ -130,53 +134,28 @@ nextflow run annotate-vcf-variants/main.nf \
 ```bash
 # output
 $ ls -R results/
-# results/extracted:
-# cohort1.variants.tsv
-
-# results/variants:
-# variants.txt
-# variants.unique.txt
-
-# results/converted:
-# chunk.1.converted.vcf.gz
-# chunk.1.converted.vcf.gz.tbi
-# chunk.2.converted.vcf.gz
-# chunk.2.converted.vcf.gz.tbi
-# chunk.3.converted.vcf.gz
-# chunk.3.converted.vcf.gz.tbi
-
-# results/annotations:
-# human.alphagenome.0.1.chunk.1.scores.tsv
-# human.alphagenome.0.1.chunk.1.scores.vcf.gz
-# human.alphagenome.0.1.chunk.1.scores.vcf.gz.tbi
+# results/annotations/alphagenome:
+# human.alphagenome.0.1.chunk.1.scores.tsv       (raw tool output, symlinks to work/)
 # human.alphagenome.0.1.chunk.2.scores.tsv
-# human.alphagenome.0.1.chunk.2.scores.vcf.gz
-# human.alphagenome.0.1.chunk.2.scores.vcf.gz.tbi
 # human.alphagenome.0.1.chunk.3.scores.tsv
-# human.alphagenome.0.1.chunk.3.scores.vcf.gz
-# human.alphagenome.0.1.chunk.3.scores.vcf.gz.tbi
-
-# results/concatinated:
-# human.alphagenome.0.1.vcf.gz
-# human.alphagenome.0.1.vcf.gz.tbi
+# human.alphagenome.0.1.annotations.tsv.gz       (per-allele table: CHROM POS REF ALT VALUE)
+# human.alphagenome.0.1.annotations.tsv.gz.tbi
 
 # results/annotated:
-# cohort1.human.alphagenome.0.1.vcf.gz
-# cohort1.human.alphagenome.0.1.vcf.gz.tbi
-
-# results/formated:
-# cohort1.human.alphagenome.0.1.tsv
+# cohort1.human.0.1.vcf.gz
+# cohort1.human.0.1.vcf.gz.tbi
+# cohort1.human.0.1.log
 ```
 
 ```bash
 # headers
-$ diff <(bcftools view -h pheno.variants.vcf.gz) <(bcftools view -h results/annotated/cohort1.human.alphagenome.0.1.vcf.gz)
-# > ##INFO=<ID=AlphaGenome,Number=.,Type=String,Description=AlphaGenome predictions. Format: variant_id|scored_interval|gene_id|gene_name|gene_type|gene_strand|junction_Start|junction_End|output_type|variant_scorer|track_name|track_strand|Assay title|ontology_curie|biosample_name|biosample_type|transcription_factor|histone_mark|gtex_tissue|raw_score|quantile_score>
+$ diff <(bcftools view -h pheno.variants.vcf.gz) <(bcftools view -h results/annotated/cohort1.human.0.1.vcf.gz)
+# > ##INFO=<ID=alphagenome,Number=A,Type=String,Description=AlphaGenome predictions. Format: variant_id|scored_interval|gene_id|gene_name|gene_type|gene_strand|junction_Start|junction_End|output_type|variant_scorer|track_name|track_strand|Assay title|ontology_curie|biosample_name|biosample_type|transcription_factor|histone_mark|gtex_tissue|raw_score|quantile_score>
 ```
 
 ```bash
 # AlphaGenome tag
-$ bcftools query -f '%AlphaGenome\n' results/annotated/cohort1.human.alphagenome.0.1.vcf.gz | head -1 | cut -d ',' -f 1,2 | tr ',' '\n'
+$ bcftools query -f '%alphagenome\n' results/annotated/cohort1.human.0.1.vcf.gz | head -1 | cut -d ',' -f 1,2 | tr ',' '\n'
 # chr1:11030859:C>A|chr1:10506571-11555147:.|.|.|.|.|.|.|ATAC|CenterMaskScorer(requested_output=ATAC/width=501/aggregation_type=DIFF_LOG2_SUM)|CL:0000084_ATAC-seq|.|ATAC-seq|CL:0000084|T-cell|primary_cell|.|.|.|-0.045094967|-0.8940993
 # chr1:11030859:C>A|chr1:10506571-11555147:.|.|.|.|.|.|.|ATAC|CenterMaskScorer(requested_output=ATAC/width=501/aggregation_type=DIFF_LOG2_SUM)|CL:0000100_ATAC-seq|.|ATAC-seq|CL:0000100|motor_neuron|in_vitro_differentiated_cells|.|.|.|0.0033369064|0.0691056
 ```

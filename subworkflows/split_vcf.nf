@@ -22,7 +22,6 @@ workflow split_vcf {
         | SORT_UNIQ
         | splitText(
             by   : params.chunk.toInteger(),
-            limit: params.limit.toInteger(),
             file : 'chunk',
             elem : 1
         )

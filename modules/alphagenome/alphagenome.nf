@@ -4,7 +4,7 @@ process ALPHAGENOME {
     label 'simple'
     label 'alphagenome'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(tool)
@@ -20,6 +20,7 @@ process ALPHAGENOME {
     script:
     """
     #!/bin/bash
+    set -euo pipefail
     query_alphagenome.py \
         --api_key \$API_KEY \
         --vcf_file ${file} \

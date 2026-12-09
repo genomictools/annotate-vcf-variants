@@ -11,9 +11,9 @@ include { VEP }         from '../modules/vep/vep.nf'
 
 include { CSQ }         from '../modules/bcftools/csq.nf'
 
-include { FORMAT }      from '../modules/bcftools/format.nf'
-include { RESHAPE }     from '../modules/bcftools/reshape.nf'
-include { CONCATINATE } from '../modules/bcftools/concatinate.nf'
+include { FORMAT_VCF }  from '../modules/bcftools/format.nf'
+include { FORMAT_TSV }  from '../modules/bcftools/format.nf'
+include { CONCATENATE } from '../modules/bcftools/concatenate.nf'
 
 workflow run_tool {
     take:
@@ -26,22 +26,31 @@ workflow run_tool {
     variants | combine( tools ) | filter { it.last() == 'atsnp' }       | ATSNP
     variants | combine( tools ) | filter { it.last() == 'alphagenome' } | ALPHAGENOME
 
-    variants | combine(Channel.of("csq")) | CSQ
+    // bcftools csq feeds DeepMVP only, so it runs only when deepmvp is requested
+    variants | combine( tools ) | filter { it.last() == 'deepmvp' }
+             | map { [it[0], it[1], it[2], "csq"] }
+             | CSQ
              | filter { it.last().toInteger() > 1 }
              | map { [it[3], it[4], it[5], it[6]] }
              | combine( tools ) | filter { it.last() == 'deepmvp' }     | DEEPMVP
 
 
-    // Concatenate all annotations
+    // Tools returning a VCF and tools returning a TSV are converted to the same
+    // per-allele table (CHROM POS REF ALT VALUE), one per chunk
+    SPLICEAI.out
+        | concat(VEP.out)
+        | FORMAT_VCF
+
     DEEPMVP.out
         | concat(ALPHAGENOME.out)
         | concat(ATSNP.out)
-        | FORMAT
-        | RESHAPE
-        | concat(SPLICEAI.out)
-        | concat(VEP.out)
+        | FORMAT_TSV
+
+    // Concatenate the chunks of each tool
+    FORMAT_VCF.out
+        | concat(FORMAT_TSV.out)
         | groupTuple(by: [0,1,2])
-        | CONCATINATE
+        | CONCATENATE
         | groupTuple(by: [0,2])
         | set { annotations }
 

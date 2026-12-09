@@ -4,7 +4,7 @@ process SPLICEAI {
     label 'simple'
     label 'spliceai'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(tool)
@@ -24,6 +24,7 @@ process SPLICEAI {
 
     """
     #!/bin/bash
+    set -euo pipefail
     spliceai \
         -I ${file} \
         -O ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz \
@@ -31,6 +32,6 @@ process SPLICEAI {
 
     touch ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz.tbi
 
-    nvariants=\$(zcat ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz | grep -v '^#' | wc -l)
+    nvariants=\$(zcat ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz | grep -v '^#' | wc -l || true)
     """
 }

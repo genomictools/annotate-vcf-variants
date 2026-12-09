@@ -1,5 +1,4 @@
 process SORT_UNIQ {
-    publishDir("${params.output_dir}/variants", mode: 'copy')
 
     input:
     path variants_file

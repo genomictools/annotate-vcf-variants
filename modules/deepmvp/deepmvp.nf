@@ -4,7 +4,7 @@ process DEEPMVP {
     label 'simple'
     label 'deepmvp'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(n_variants), val(tool)
@@ -17,6 +17,7 @@ process DEEPMVP {
     script:
     """
     #!/bin/bash
+    set -euo pipefail
     # Extract variants
     bcftools view ${file} | \
     if   [ '${params.missense_only}' = 'true' ]; then bcftools view -i "INFO/BCSQ[*] ~'missense'"; else bcftools view ; fi | \

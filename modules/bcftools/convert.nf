@@ -5,7 +5,6 @@ process CONVERT {
     label 'bcftools'
 
 
-    publishDir("${params.output_dir}/converted", mode: 'copy')
 
     input:
     tuple val(id), path(file)

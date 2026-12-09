@@ -4,7 +4,7 @@ process ATSNP {
     label 'simple'
     label 'atsnp'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(tool)
@@ -17,6 +17,7 @@ process ATSNP {
     script:
     """
     #!/bin/bash
+    set -euo pipefail
     call_atsnp.R ${file} ${params.motifs} ${params.species}.${tool}.${params.version}.${id}.scores.tsv    
     nvariants=\$(cat ${params.species}.${tool}.${params.version}.${id}.scores.tsv | wc -l)
     """

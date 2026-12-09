@@ -1,10 +1,10 @@
 process VEP {
     tag "${params.assembly}:${tool}:${params.version}:${id}"
 
-    label 'simple'
+    label 'max'
     label 'vep'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(tool)
@@ -27,6 +27,7 @@ process VEP {
 
     """
     #!/bin/bash
+    set -euo pipefail
     vep \
         -i ${file} \
         -o ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz \
@@ -34,7 +35,6 @@ process VEP {
         --cache_version ${params.version} \
         --dir_cache ${params.vep_cache} \
         --fasta ${params.fasta} \
-        --fork ${task.cpus} \
         ${args_str} \
         --vcf_info_field vep \
         --cache \
@@ -46,6 +46,6 @@ process VEP {
 
     tabix ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz
 
-    nvariants=\$(zcat ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz | grep -v '^#' | wc -l)
+    nvariants=\$(zcat ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz | grep -v '^#' | wc -l || true)
     """
 }

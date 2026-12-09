@@ -4,7 +4,7 @@ process CSQ {
     label 'simple'
     label 'bcftools'
 
-    publishDir("${params.output_dir}/annotations/${tool}", mode: 'copy')
+    publishDir("${params.output_dir}/annotations/${tool}", mode: 'symlink')
 
     input:
     tuple val(id), path(file), path(index), val(tool)
@@ -18,6 +18,7 @@ process CSQ {
     script:
     """
     #!/bin/bash
+    set -euo pipefail
     # Extract missense variants
     bcftools csq --phase a -f ${params.fasta} -g ${params.gff} ${file} | \
     bcftools view --threads ${task.cpus} -Oz -o ${params.assembly}.${tool}.${params.version}.${id}.vcf.gz

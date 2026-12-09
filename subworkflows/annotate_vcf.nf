@@ -3,7 +3,7 @@
 nextflow.enable.dsl=2
 
 // Include modules
-include { ANNOTATE }    from '../modules/gatk/annotate.nf'
+include { ANNOTATE }    from '../modules/bcftools/annotate.nf'
 include { INDEX }       from '../modules/bcftools/index.nf'
 
 workflow annotate_vcf {

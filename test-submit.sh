@@ -13,5 +13,5 @@ module load Nextflow
 nextflow run main.nf \
     --output_dir test-datasets/results/ \
     -params-file test-params.json \
-    -profile cluster,test \
+    -profile cluster,test_vep \
     -resume

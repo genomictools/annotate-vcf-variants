@@ -50,8 +50,8 @@ The workflow supports multiple annotation tools via the `tools` parameter, which
 - `gnomad`: Path to gnomAD database VCF (optional)
 - `clinvar`: Path to ClinVar database (optional)
 - `human_ancestor`: Path to human ancestor FASTA (optional)
-- `loftee_conserv`: Default false - LoFtEE conservation file
-- `loftee_gerp`: Default false - LoFtEE GERP file
+- `loftee_conserv`: LoFtEE conservation file (required with `human_ancestor`)
+- `loftee_gerp`: LoFtEE GERP file (required with `human_ancestor`)
 - `filter_position`: Default 0.05 - LoFtEE filter position
 - `min_intron_size`: Default 15 - LoFtEE minimum intron size
 

@@ -11,5 +11,7 @@
     "uniprot"       : "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/deepmvp/uniprot_sprot_modified.fasta",
     "models"        : "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/deepmvp/models",
     "gff"           : "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/deepmvp/Homo_sapiens.GRCh38.114.chr.gff3",
-    "human_ancestor": "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/loftee/human_ancestor.fa.gz"
+    "human_ancestor": "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/loftee/human_ancestor.fa.gz",
+    "loftee_conserv": "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/loftee/loftee.sql",
+    "loftee_gerp"   : "/data/rds/DGE/DUDGE/MOPOPGEN/mahmed03/cache/loftee/gerp_conservation_scores.homo_sapiens.GRCh38.bw"
 }
